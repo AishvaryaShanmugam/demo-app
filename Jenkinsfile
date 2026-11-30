@@ -9,9 +9,15 @@ pipeline {
     stage('Build') {
       steps { sh 'mvn -B clean package -DskipTests' }
     }
-    stage('Test') {
-      when { expression { params.RUN_TESTS } }
-      steps { sh 'mvn -B test' }
+    stage('Checks') {
+      parallel {
+        stage('Unit') {
+          steps { sh 'mvn -B test' }
+        }
+        stage('Slow') {
+          steps { sleep 10 }
+        }
+      }
     }
     stage('Deploy') {
       steps { echo "Deploying to ${params.ENV}" }
@@ -25,3 +31,4 @@ pipeline {
     success { archiveArtifacts 'target/*.jar' }
   }
 }
+
